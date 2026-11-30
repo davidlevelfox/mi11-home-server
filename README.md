@@ -50,6 +50,8 @@ flowchart TD
 
 O nome **Evolution X 12.2** pode corresponder a várias builds. Use a data ou o identificador completo para escolher a fonte do kernel e os módulos.
 
+O [manifesto oficial da build de 14/09](https://github.com/Evolution-X/OTA/blob/163ab0cfa8043496b2b0b5e8c6bd07f4bafd5f19/builds/venus.json) registra o ZIP exato usado neste projeto. O endereço original de download retornou **404** em 30/11/2026. Veja o [nome do arquivo, o SHA-256 verificado e o endereço original](docs/rom.md#identificar-a-build-de-referência).
+
 ## Etapas da instalação
 
 1. [Confirmar a build e o root](#1-confirmar-a-build-e-o-root)

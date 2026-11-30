@@ -9,8 +9,16 @@ O [guia do servidor](../README.md) parte de um Xiaomi Mi 11 **M2011K2G (`venus`)
 | ROM | Evolution X 12.2, Android 17, build GApps de 14/09/2026 |
 | Identificador | `EvolutionX-17.0-20260914-venus-12.2-Official` |
 | Nome do ZIP | `EvolutionX-17.0-20260914-venus-12.2-Official.zip` |
+| Tamanho | 3.720.153.437 bytes |
+| SHA-256 | `bfedc4dcb113b8c64c4fb257880c8d4d6dee4aa317f607c77c305f40a3e938f7` |
 
-O anúncio da Evolution X confirma essa build. Na consulta de 30/11/2026, o catálogo oficial mostrava outras builds 12.2, mas o download oficial do ZIP exato de 14/09 não pôde ser confirmado. Se você já tem o ZIP oficial dessa data, pode usá-lo com as imagens de recuperação correspondentes. Builds de outras datas, mesmo com o nome 12.2, exigem validar o kernel e os módulos para aquela build. [Anúncio da build de 14/09](https://t.me/evolutionxupdates/9448) · [Catálogo oficial para venus](https://cdn.evolution-x.org/venus/17)
+O tamanho e o SHA-256 da cópia usada neste projeto coincidem com o manifesto publicado pela Evolution X. Em 30/11/2026, o endereço original retornou **HTTP 404**. O catálogo oficial lista builds de outras datas, que exigem validar o kernel e os módulos para a build escolhida. [Manifesto oficial da build de 14/09](https://github.com/Evolution-X/OTA/blob/163ab0cfa8043496b2b0b5e8c6bd07f4bafd5f19/builds/venus.json) · [Endereço original do ZIP](https://cdn.evolution-x.org/venus/17/EvolutionX-17.0-20260914-venus-12.2-Official.zip/download) · [Catálogo oficial para venus](https://cdn.evolution-x.org/venus/17)
+
+Se você já tem o ZIP dessa data, compare o SHA-256 antes de usá-lo com as imagens de recuperação correspondentes.
+
+```sh
+shasum -a 256 EvolutionX-17.0-20260914-venus-12.2-Official.zip
+```
 
 ## Instalar a Evolution X, quando necessário
 
