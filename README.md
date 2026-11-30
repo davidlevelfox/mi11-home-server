@@ -4,6 +4,11 @@
 
 Guia para quem já tem um **Xiaomi Mi 11 global (M2011K2G, codinome `venus`) com Evolution X e acesso root**. A configuração testada usa **Evolution X 12.2 (Android 17), build de 14/09/2026**. A partir dessa base, o Docker roda em Alpine ARM64 e hospeda uma central de mídia acessível pela rede local e pelo Tailscale.
 
+> [!WARNING]
+> Alterar a ROM, o kernel ou as imagens de boot pode apagar dados ou impedir que o aparelho volte a ligar (brick). Quem decide seguir o guia assume os riscos. Os responsáveis pelo projeto não se responsabilizam por danos, perda de dados ou aparelhos inutilizados.
+
+Este projeto nasceu para reaproveitar um Mi 11 que estava parado. A tela estava danificada e a bateria degradada, de modo que ele já não servia para uso pessoal. Aproveitamos o aparelho como servidor doméstico.
+
 [Etapas da instalação](#etapas-da-instalação) · [Reprodução e diagnóstico](docs/reproducao.md) · [Como contribuir](CONTRIBUTING.md) · [O que foi testado](#validação-no-aparelho-de-referência)
 
 > [!NOTE]
@@ -25,6 +30,8 @@ flowchart TD
 | Arquivo | Uso |
 |---|---|
 | [Configuração do kernel](kernel/venus-docker.config) | Opções adicionais para habilitar contêineres. |
+| [Configurações completas de referência](docs/reproducao.md#como-o-kernel-de-referência-foi-preparado) | Configuração original da ROM e configuração final da compilação, para comparação. |
+| [Extrator das imagens de referência](kernel/extract-reference-images.sh) | Confere o ZIP oficial e extrai as partições necessárias para preparar a recuperação. |
 | [Inicializador do Docker](docker/engine-launch.sh) | Prepara o ambiente Alpine e inicia o daemon. |
 | [Compose de exemplo](compose.yaml) | Sobe Jellyfin, qBittorrent, Radarr, Sonarr, Prowlarr e Bazarr. |
 

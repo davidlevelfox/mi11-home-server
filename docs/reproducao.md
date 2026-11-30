@@ -24,6 +24,8 @@ Guarde a ROM, as imagens originais da mesma build e um backup dos dados. O apare
 3. Usei as imagens originais para identificar o layout. No `boot`, substituí o kernel. No `vendor_boot`, mantive o DTB e reempacotei o ramdisk com os módulos recompilados. Também reconstruí o `vendor_dlkm`, com os módulos, dependências e metadados correspondentes.
 4. Comparei `vermagic`, dependências, aliases e símbolos dos módulos com os da build original. Conferi o layout das imagens e o tamanho das partições antes de testar o boot. O Magisk foi aplicado à imagem de boot correspondente. [Ferramentas de boot do Android](https://android.googlesource.com/platform/system/tools/mkbootimg/) · [Instalação do Magisk](https://topjohnwu.github.io/Magisk/install.html)
 
+Para comparar o seu resultado com a compilação de referência, use a [configuração original da ROM](../kernel/venus-20260914-original.config) e a [configuração final com suporte ao Docker](../kernel/venus-20260914-docker.config). O [extrator de imagens](rom.md#extrair-as-imagens-da-build-de-referência) prepara as imagens originais a partir do ZIP correspondente.
+
 O empacotamento das imagens depende da build e ainda é uma etapa manual. O repositório fornece fontes e configuração, e a instalação de uma imagem gerada precisa ser validada no próprio aparelho antes de preparar o Docker.
 
 ### Critério para avançar

@@ -20,6 +20,18 @@ Se você já tem o ZIP dessa data, compare o SHA-256 antes de usá-lo com as ima
 shasum -a 256 EvolutionX-17.0-20260914-venus-12.2-Official.zip
 ```
 
+## Extrair as imagens da build de referência
+
+Com o [payload-dumper-go](https://github.com/ssut/payload-dumper-go/releases) disponível no `PATH`, execute a partir da raiz do repositório. O extrator confirma o SHA-256 do ZIP e grava as imagens em uma pasta nova no computador.
+
+```sh
+sh kernel/extract-reference-images.sh \
+  EvolutionX-17.0-20260914-venus-12.2-Official.zip \
+  imagens-venus-20260914
+```
+
+A saída inclui `boot.img`, `dtbo.img`, `vendor_boot.img`, `vendor_dlkm.img` e `vbmeta.img`. Guarde as imagens extraídas como referência da própria build e siga a seleção de partições nas instruções oficiais ao instalar.
+
 ## Instalar a Evolution X, quando necessário
 
 1. Confirme o modelo e o codinome `venus`. Separe o ZIP e as imagens iniciais indicadas nas instruções oficiais da build escolhida. No Mi 11, as instruções da Evolution X listam `boot.img`, `dtbo.img` e `vendor_boot.img`.
