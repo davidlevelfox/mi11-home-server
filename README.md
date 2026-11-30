@@ -2,7 +2,7 @@
 
 **Docker, Jellyfin e Tailscale em um Xiaomi Mi 11 com Android.**
 
-Relato de uma instalação em um Xiaomi Mi 11 global (M2011K2G, codinome `venus`). O Android continuou no aparelho. O Docker rodou em um ambiente Alpine ARM64 e hospedou uma central de mídia acessível pela rede local e pelo Tailscale.
+Guia para quem já tem um **Xiaomi Mi 11 global (M2011K2G, codinome `venus`) com Evolution X e acesso root**. A configuração testada usa **Evolution X 12.2 (Android 17), build de 14/09/2026**. A partir dessa base, o Docker roda em Alpine ARM64 e hospeda uma central de mídia acessível pela rede local e pelo Tailscale.
 
 [Etapas da instalação](#etapas-da-instalação) · [Reprodução e diagnóstico](docs/reproducao.md) · [Como contribuir](CONTRIBUTING.md) · [O que foi testado](#validação-no-aparelho-de-referência)
 
@@ -32,9 +32,10 @@ flowchart TD
 
 | Seu aparelho | Próxima etapa |
 |---|---|
-| Mi 11 com a ROM original ou sem Docker | Comece pela [identificação do aparelho e preparação da recuperação](#1-confirmar-a-rom-e-preparar-a-recuperação). |
-| Mi 11 com root e kernel preparado | Siga os [passos para montar e testar o ambiente Docker](docs/reproducao.md#2-montar-o-ambiente-alpine-e-docker). |
+| Mi 11 com a build de referência e root | [Confirme a build e o root](#1-confirmar-a-build-e-o-root). Se precisar preparar o kernel, siga a etapa 2. |
+| Mi 11 com kernel compatível e root | Siga os [passos para montar e testar o ambiente Docker](docs/reproducao.md#2-montar-o-ambiente-alpine-e-docker). |
 | Docker e Compose funcionando | Vá direto para [subir a central de mídia](#4-subir-a-central-de-mídia). |
+| Outra ROM, outra build da Evolution X ou root pendente | Consulte a [preparação opcional da ROM e do Magisk](docs/rom.md). |
 
 ## Ambiente de referência
 
@@ -47,31 +48,34 @@ flowchart TD
 | Docker | Engine 29.10.0, cgroups v2, Alpine 3.22.8 e `fuse-overlayfs` |
 | Rede | Bridge do Docker, iptables legacy e acesso remoto pelo Tailscale |
 
-As versões identificam a instalação testada. Para reproduzir o kernel, faça a correspondência com a build da ROM e com os módulos dela antes de atualizar o aparelho.
+O nome **Evolution X 12.2** pode corresponder a várias builds. Use a data ou o identificador completo para escolher a fonte do kernel e os módulos.
 
 ## Etapas da instalação
 
-1. [Confirmar a ROM e preparar a recuperação](#1-confirmar-a-rom-e-preparar-a-recuperação)
+1. [Confirmar a build e o root](#1-confirmar-a-build-e-o-root)
 2. [Preparar o kernel para os contêineres](#2-preparar-o-kernel-para-os-contêineres)
 3. [Iniciar o Docker no Android](#3-iniciar-o-docker-no-android)
 4. [Subir a central de mídia](#4-subir-a-central-de-mídia)
 5. [Acessar e configurar os serviços](#5-acessar-e-configurar-os-serviços)
 
-## 1. Confirmar a ROM e preparar a recuperação
+## 1. Confirmar a build e o root
 
-Com o ADB autorizado por USB, confira o codinome, a versão do kernel e a build.
+Com o ADB autorizado por USB, confira a ROM instalada, o kernel e o acesso administrativo.
 
 ```sh
 adb shell getprop ro.product.device
 adb shell getprop ro.build.version.release
 adb shell getprop ro.evolution.build.version
 adb shell uname -r
+adb shell su -c id
 ```
 
-> [!IMPORTANT]
-> Guarde os dados do Android, o ZIP da ROM instalada e as imagens originais de boot e recuperação da mesma build. O desbloqueio do bootloader pode apagar os dados, e uma combinação errada de kernel e módulos pode impedir o Android de iniciar.
+Na referência, o codinome é `venus`, o identificador completo é `EvolutionX-17.0-20260914-venus-12.2-Official` e o comando `id` retorna `uid=0`. Se o Magisk solicitar autorização para o ADB, confirme diretamente no aparelho.
 
-Siga as instruções da Evolution X para o codinome confirmado acima. [Página do Mi 11 na Evolution X](https://evolution-x.org/device/venus) · [Downloads de ROM para venus](https://cdn.evolution-x.org/venus/17) · [Instalação do Magisk](https://topjohnwu.github.io/Magisk/install.html)
+> [!IMPORTANT]
+> Antes de mexer no kernel, guarde os dados do Android, o ZIP da ROM instalada e as imagens originais de boot e recuperação da mesma build. Uma combinação errada de kernel e módulos pode impedir o Android de iniciar.
+
+Quem já tem a build de referência e root pode seguir para o kernel ou validar o Docker existente. Se a ROM ou o root ainda precisarem ser preparados, veja o [guia opcional](docs/rom.md).
 
 ## 2. Preparar o kernel para os contêineres
 

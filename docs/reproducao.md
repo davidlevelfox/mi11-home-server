@@ -1,6 +1,6 @@
 # Reprodução e diagnóstico
 
-Este guia acompanha o [README](../README.md). A referência é o **Mi 11 M2011K2G (`venus`) com Evolution X 12.2**, build de **14/09/2026**. Confirme cada etapa antes de passar à próxima. Assim, uma falha ao iniciar o Jellyfin pode ser isolada do kernel, do Docker ou da rede.
+Este guia começa com a **Evolution X 12.2**, build de **14/09/2026**, já instalada no **Mi 11 M2011K2G (`venus`)** e com root disponível. Consulte a [preparação opcional da ROM e do Magisk](rom.md) se precisar chegar a essa base. Confirme cada etapa antes de passar à próxima para separar falhas no kernel, no Docker e na rede.
 
 ## 1. Identificar a build e preparar o kernel
 
@@ -12,6 +12,7 @@ adb shell getprop ro.evolution.build.version
 adb shell getprop ro.build.ab_update
 adb shell getprop ro.boot.slot_suffix
 adb shell uname -r
+adb shell su -c id
 ```
 
 Guarde a ROM, as imagens originais da mesma build e um backup dos dados. O aparelho de referência usa slots A/B. Confirme o slot e a compatibilidade das imagens com o guia da sua ROM antes de autorizar qualquer gravação. [Evolution X para o Mi 11](https://evolution-x.org/device/venus)
