@@ -7,7 +7,7 @@ Guia para quem já tem um **Xiaomi Mi 11 global (M2011K2G, codinome `venus`) com
 A central de mídia é um exemplo de uso. Com o Docker funcionando, o Mi 11 também pode hospedar outras aplicações que ofereçam imagens compatíveis com `linux/arm64`.
 
 > [!WARNING]
-> Alterar a ROM, o kernel ou as imagens de boot pode apagar dados ou impedir que o aparelho volte a ligar (brick). Quem decide seguir o guia assume os riscos. Os responsáveis pelo projeto não se responsabilizam por danos, perda de dados ou aparelhos inutilizados.
+> Alterar a ROM, o kernel ou as imagens de boot pode apagar dados ou impedir que o aparelho volte a ligar (brick). A instalação e qualquer adaptação para outra build são por conta e risco de quem as realiza. Os responsáveis pelo projeto não se responsabilizam por danos, perda de dados ou aparelhos inutilizados.
 
 O projeto nasceu do reaproveitamento de um Mi 11 que estava parado por causa da tela danificada e da bateria degradada. O aparelho passou a funcionar como servidor doméstico.
 
@@ -59,7 +59,10 @@ flowchart TD
 
 O nome **Evolution X 12.2** pode corresponder a várias builds. Use a data ou o identificador completo para escolher a fonte do kernel e os módulos.
 
-O ZIP dessa build foi baixado e usado na instalação de referência. O tamanho e o SHA-256 da cópia local coincidem com os dados da Evolution X. Em uma consulta posterior, em 30/11/2026, o endereço oficial retornou **HTTP 404**. [Manifesto oficial da build de 14/09](https://github.com/Evolution-X/OTA/blob/163ab0cfa8043496b2b0b5e8c6bd07f4bafd5f19/builds/venus.json) · [Nome, SHA-256 e endereço original do ZIP](docs/rom.md#identificar-a-build-de-referência)
+O ZIP de **14/09/2026** foi baixado e usado na instalação de referência. O tamanho e o SHA-256 da cópia local coincidem com os dados da Evolution X. Na checagem de **30/11/2026**, o download estava indisponível no endereço oficial, que retornou **HTTP 404**. [Manifesto oficial da build de 14/09](https://github.com/Evolution-X/OTA/blob/163ab0cfa8043496b2b0b5e8c6bd07f4bafd5f19/builds/venus.json) · [Nome, SHA-256 e endereço original do ZIP](docs/rom.md#identificar-a-build-de-referência)
+
+> [!IMPORTANT]
+> O pacote pré-compilado é exclusivo da build de 14/09/2026. Para usar outra build disponível, valide a configuração e a compatibilidade do kernel e dos módulos, prepare as imagens a partir da ROM escolhida e teste o boot, o Wi-Fi e o Docker no aparelho. As outras builds ainda aguardam essa validação. [Adaptação para outra build](docs/rom.md#usar-uma-build-diferente)
 
 ## Etapas da instalação
 

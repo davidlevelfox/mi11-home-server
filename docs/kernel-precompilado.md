@@ -3,11 +3,13 @@
 O pacote da release permite gerar as três imagens do kernel com suporte ao Docker em um computador com macOS ou Linux. A montagem usa o ZIP original da ROM e Python, sem compilador. [Release `venus-20260914-docker.1`](https://github.com/davidlevelfox/mi11-home-server/releases/tag/venus-20260914-docker.1)
 
 > [!WARNING]
-> Use este conjunto somente no Xiaomi Mi 11 global **M2011K2G (`venus`)** com **`EvolutionX-17.0-20260914-venus-12.2-Official`** instalada. Gravar imagens da build errada, misturar módulos ou gravar no slot errado pode impedir o boot (brick). Quem decide seguir o guia assume os riscos. Os responsáveis pelo projeto não se responsabilizam por danos ou perda de dados.
+> Use este conjunto somente no Xiaomi Mi 11 global **M2011K2G (`venus`)** com **`EvolutionX-17.0-20260914-venus-12.2-Official`** instalada. Gravar imagens da build errada, misturar módulos ou gravar no slot errado pode impedir o boot (brick). A instalação e qualquer adaptação para outra build são por conta e risco de quem as realiza. Os responsáveis pelo projeto não se responsabilizam por danos ou perda de dados.
+
+O download do ZIP da build de referência estava indisponível no endereço oficial na checagem de **30/11/2026** (HTTP 404). A montagem requer uma cópia local desse ZIP. Outras builds exigem imagens preparadas para a ROM escolhida e testes no aparelho. [Identificação do ZIP](rom.md#identificar-a-build-de-referência) · [Adaptação para outra build](rom.md#usar-uma-build-diferente)
 
 ## Montar as imagens no computador
 
-Você precisa de uma cópia do [ZIP original da build](rom.md#identificar-a-build-de-referência), Python 3.11 ou mais recente, `payload-dumper-go` no `PATH` e espaço para extrair o ZIP e montar as imagens. Use a revisão deste repositório marcada com a tag da release. O [link oficial do ZIP](rom.md#identificar-a-build-de-referência) retornou HTTP 404 na conferência de 30/11/2026.
+Além do ZIP, você precisa de Python 3.11 ou mais recente, `payload-dumper-go` no `PATH` e espaço para extrair a ROM e montar as imagens. Use a revisão deste repositório marcada com a tag da release.
 
 1. Confirme o [modelo, a build e o root](../README.md#1-confirmar-a-build-e-o-root) com o aparelho ligado. Registre o slot ativo com `adb shell getprop ro.boot.slot_suffix`. Guarde o ZIP e faça backup dos seus dados.
 2. Baixe `venus-20260914-docker.tar.gz` e `SHA256SUMS` na release. Rode `shasum -a 256 venus-20260914-docker.tar.gz` e compare com a linha correspondente em `SHA256SUMS`.
