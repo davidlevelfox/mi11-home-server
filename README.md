@@ -9,7 +9,7 @@ Guia para quem já tem um **Xiaomi Mi 11 global (M2011K2G, codinome `venus`) com
 
 Este projeto nasceu para reaproveitar um Mi 11 que estava parado. A tela estava danificada e a bateria degradada, de modo que ele já não servia para uso pessoal. Aproveitamos o aparelho como servidor doméstico.
 
-[Etapas da instalação](#etapas-da-instalação) · [Reprodução e diagnóstico](docs/reproducao.md) · [Como contribuir](CONTRIBUTING.md) · [O que foi testado](#validação-no-aparelho-de-referência)
+[Kernel pré-compilado](docs/kernel-precompilado.md) · [Etapas da instalação](#etapas-da-instalação) · [Reprodução e diagnóstico](docs/reproducao.md) · [Como contribuir](CONTRIBUTING.md) · [O que foi testado](#validação-no-aparelho-de-referência)
 
 > [!NOTE]
 > A instalação de referência foi validada em um Mi 11. O inicializador e o Compose são exemplos para adaptar ao seu aparelho. A instalação completa em um segundo Mi 11 ainda precisa ser validada.
@@ -75,11 +75,12 @@ Com o ADB autorizado por USB, confira a ROM instalada, o kernel e o acesso admin
 adb shell getprop ro.product.device
 adb shell getprop ro.build.version.release
 adb shell getprop ro.evolution.build.version
+adb shell getprop ro.vendor_dlkm.build.version.incremental
 adb shell uname -r
 adb shell su -c id
 ```
 
-Na referência, o codinome é `venus`, o identificador completo é `EvolutionX-17.0-20260914-venus-12.2-Official` e o comando `id` retorna `uid=0`. Se o Magisk solicitar autorização para o ADB, confirme diretamente no aparelho.
+Na referência, o codinome é `venus`, o identificador completo do ZIP é `EvolutionX-17.0-20260914-venus-12.2-Official` e o comando `id` retorna `uid=0`. Se `ro.evolution.build.version` estiver vazio, confira também o valor `1789381682` na propriedade da partição `vendor_dlkm` e confirme o ZIP original da instalação. Se o Magisk solicitar autorização para o ADB, confirme diretamente no aparelho.
 
 > [!IMPORTANT]
 > Antes de mexer no kernel, guarde os dados do Android, o ZIP da ROM instalada e as imagens originais de boot e recuperação da mesma build. Uma combinação errada de kernel e módulos pode impedir o Android de iniciar.
@@ -87,6 +88,8 @@ Na referência, o codinome é `venus`, o identificador completo é `EvolutionX-1
 Quem já tem a build de referência e root pode seguir para o kernel ou validar o Docker existente. Se a ROM ou o root ainda precisarem ser preparados, veja o [guia opcional](docs/rom.md).
 
 ## 2. Preparar o kernel para os contêineres
+
+Para a **Evolution X de 14/09/2026** no Mi 11 `venus`, a [release do kernel pré-compilado](docs/kernel-precompilado.md) permite montar `boot.img`, `vendor_boot.img` e `vendor_dlkm.img` a partir do ZIP original da ROM, sem compilar. O procedimento abaixo é para quem vai compilar o próprio kernel.
 
 Se o kernel disponibiliza `/proc/config.gz`, salve a configuração da própria ROM no computador.
 

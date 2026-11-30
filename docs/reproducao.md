@@ -26,7 +26,30 @@ Guarde a ROM, as imagens originais da mesma build e um backup dos dados. O apare
 
 Para comparar o seu resultado com a compilação de referência, use a [configuração original da ROM](../kernel/venus-20260914-original.config) e a [configuração final com suporte ao Docker](../kernel/venus-20260914-docker.config). O [extrator de imagens](rom.md#extrair-as-imagens-da-build-de-referência) prepara as imagens originais a partir do ZIP correspondente.
 
-O empacotamento das imagens depende da build e ainda é uma etapa manual. O repositório fornece fontes e configuração, e a instalação de uma imagem gerada precisa ser validada no próprio aparelho antes de preparar o Docker.
+Para a build exata de 14/09/2026, o [pacote pré-compilado](kernel-precompilado.md) monta as imagens no computador a partir do ZIP original da ROM. Para outras builds, valide a configuração, os módulos e o empacotamento correspondentes no próprio aparelho antes de preparar o Docker.
+
+### Compilar a revisão usada na release
+
+No Linux, extraia o arquivo de fontes da release. Coloque o Clang Android `r563880c` (build `14054515`) e a ferramenta cruzada `aarch64-linux-gnu-` no `PATH`. Prepare também Clang 21 e o linker para compilar as ferramentas do host. Execute na raiz das fontes do kernel, com o caminho da configuração final do projeto.
+
+```bash
+mkdir -p out
+cp /caminho/mi11-home-server/kernel/venus-20260914-docker.config out/.config
+printf '%s\n' '-g73e93336f3ae' > .scmversion
+
+args=(
+  ARCH=arm64 O=out LLVM=1 LLVM_IAS=1 CROSS_COMPILE=aarch64-linux-gnu-
+  TARGET_PRODUCT=venus HOSTCC=/usr/bin/clang-21 HOSTCXX=/usr/bin/clang++-21
+  HOSTLD=/usr/bin/ld KBUILD_BUILD_USER=build-user KBUILD_BUILD_HOST=build-host
+  KBUILD_BUILD_VERSION=1 "KBUILD_BUILD_TIMESTAMP=Mon Sep 14 13:46:54 UTC 2026"
+)
+make "${args[@]}" olddefconfig
+make "${args[@]}" -j"$(nproc)" Image modules
+make "${args[@]}" INSTALL_MOD_PATH="$PWD/out/modules" INSTALL_MOD_STRIP=1 modules_install
+make -s "${args[@]}" kernelrelease
+```
+
+O resultado inclui `out/arch/arm64/boot/Image` e os módulos em `out/modules/lib/modules/5.4.302-qgki-g73e93336f3ae`. Use as fontes, a configuração e os módulos da mesma revisão. A montagem das imagens com o pacote da release foi conferida byte a byte. Recompilar a partir das fontes é um procedimento separado, e o hash pode variar com o ambiente de compilação.
 
 ### Critério para avançar
 
