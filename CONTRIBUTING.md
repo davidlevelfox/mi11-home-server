@@ -10,7 +10,7 @@ Inclua o contexto abaixo em uma issue ou proposta de alteração. Compartilhe ap
 Modelo e codinome:
 ROM e data da build:
 Kernel (uname -r):
-Docker e driver de armazenamento:
+Docker, Compose e driver de armazenamento:
 Etapa do guia:
 Comando executado (com dados sensíveis substituídos):
 Resultado esperado:
