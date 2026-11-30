@@ -1,0 +1,141 @@
+# Xiaomi Mi 11 como servidor doméstico
+
+Relato de uma instalação Docker em um Xiaomi Mi 11 global (M2011K2G, codinome `venus`). O Android continuou no aparelho. O Docker rodou em um ambiente Alpine ARM64 e hospedou uma central de mídia acessível na rede local e pelo Tailscale.
+
+O projeto reúne a configuração adicional do kernel, o inicializador do Docker e um exemplo de Compose com Jellyfin, qBittorrent, Radarr, Sonarr, Prowlarr e Bazarr. O código do inicializador e o Compose são exemplos para adaptar ao seu aparelho. A instalação completa em um segundo Mi 11 ainda precisa ser validada.
+
+## Ambiente de referência
+
+| Componente | Configuração usada |
+|---|---|
+| Aparelho | Xiaomi Mi 11 M2011K2G, `venus`, ARM64 |
+| ROM | Evolution X 12.2, Android 17, build de 14/09/2026 |
+| Kernel | Linux 5.4.302, fonte da Evolution X na revisão `73e93336f3aeb9edd58778af3a398419b9f0b52f` |
+| Acesso administrativo | Magisk e Termux com OpenSSH |
+| Docker | Engine 29.10.0, cgroups v2, Alpine 3.22.8 e `fuse-overlayfs` |
+| Rede | Bridge do Docker, iptables legacy e acesso remoto pelo Tailscale |
+
+As versões identificam a instalação testada. Para reproduzir o kernel, faça a correspondência com a build da ROM e com os módulos dela antes de atualizar o aparelho.
+
+## 1. Confirmar a ROM e preparar a recuperação
+
+Com o ADB autorizado por USB, confira o codinome, a versão do kernel e a build:
+
+```sh
+adb shell getprop ro.product.device
+adb shell getprop ro.build.version.release
+adb shell getprop ro.evolution.build.version
+adb shell uname -r
+```
+
+Guarde os dados do Android e o ZIP da ROM que está instalada. Mantenha disponíveis as imagens originais de boot e os arquivos de recuperação correspondentes à mesma build. O desbloqueio do bootloader pode apagar os dados, e uma combinação errada de kernel e módulos pode impedir o Android de iniciar. Siga as instruções da Evolution X para o codinome confirmado acima. [Página do Mi 11 na Evolution X](https://evolution-x.org/device/venus) · [Downloads de ROM para venus](https://cdn.evolution-x.org/venus/17) · [Instalação do Magisk](https://topjohnwu.github.io/Magisk/install.html)
+
+## 2. Preparar o kernel para os contêineres
+
+Se o kernel disponibiliza `/proc/config.gz`, salve a configuração da própria ROM no computador:
+
+```sh
+adb exec-out su -c 'cat /proc/config.gz' > venus-original.config.gz
+gzip -t venus-original.config.gz
+```
+
+Use as fontes e o Clang da build da ROM. No código-fonte do kernel, combine a configuração original com [o fragmento Docker](kernel/venus-docker.config). O fragmento contém as opções adicionais usadas nessa referência, incluindo namespaces de PID, IPC e usuário, cgroups e regras de bridge. A configuração original fornece os demais recursos do aparelho.
+
+Exemplo em um ambiente Linux, com a ferramenta de compilação ARM64 da ROM já configurada no `PATH`:
+
+```bash
+export ARCH=arm64 LLVM=1 LLVM_IAS=1 CROSS_COMPILE=aarch64-linux-gnu- TARGET_PRODUCT=venus
+mkdir -p out
+gzip -dc /caminho/venus-original.config.gz > out/original.config
+scripts/kconfig/merge_config.sh -m -O out out/original.config /caminho/mi11-home-server/kernel/venus-docker.config
+make O=out olddefconfig
+make O=out -j"$(nproc)" Image modules
+```
+
+Confira a configuração final com o `check-config.sh` do Moby. No aparelho de referência, mantive a revisão e o `kernelrelease` da ROM e recompilei os módulos usados no ramdisk do `vendor_boot` e no `vendor_dlkm`. Compare o nome, o `vermagic`, as dependências e os símbolos dos módulos antes de empacotar imagens para o aparelho. As imagens originais dão a referência de layout para o empacotamento. [Fontes do kernel de referência](https://github.com/Evolution-X-Devices/kernel_xiaomi_venus/tree/73e93336f3aeb9edd58778af3a398419b9f0b52f) · [Verificador do Moby](https://github.com/moby/moby/blob/master/contrib/check-config.sh)
+
+Depois de iniciar o Android com o kernel correspondente, confirme o Wi-Fi, o armazenamento e o acesso por ADB antes de preparar o Docker.
+
+## 3. Iniciar o Docker no Android
+
+O [inicializador](docker/engine-launch.sh) espera esta estrutura no armazenamento interno do Android:
+
+| Caminho relativo a `/data/adb/mi11-docker/engine-29-probe` | Conteúdo |
+|---|---|
+| `alpine-root/` | Alpine minirootfs ARM64 descompactado, com `iptables`, `iproute2` e `ca-certificates` |
+| `docker/` | Binários estáticos ARM64 do Docker e `fuse-overlayfs` executável |
+| `docker/iptables`, `docker/ip6tables` | Links para `/usr/sbin/iptables-legacy` e `/usr/sbin/ip6tables-legacy` dentro do Alpine |
+| `alpine-state/daemon.json` | [Configuração do daemon](docker/daemon.json) |
+| `mi11-mount-helper`, `mi11-pivot-root` | Binários ARM64 para Android, compilados dos fontes inclusos |
+| `engine-launch.sh` | Cópia do inicializador desta pasta |
+
+Use downloads oficiais, verifique os checksums disponíveis e extraia o rootfs em uma pasta nova. Para compilar os auxiliares, adicione a pasta `bin` do compilador do Android NDK ao `PATH`. Execute os comandos na raiz deste projeto e copie os dois binários gerados para o diretório indicado na tabela.
+
+```sh
+aarch64-linux-android35-clang -O2 docker/mount-helper.c -o mi11-mount-helper
+aarch64-linux-android35-clang -O2 docker/pivot-root.c -o mi11-pivot-root
+```
+
+Mantenha a pasta do daemon e o socket acessíveis somente ao administrador. [Alpine ARM64](https://dl-cdn.alpinelinux.org/alpine/v3.22/releases/aarch64/) · [Binários Docker](https://docs.docker.com/engine/install/binaries/) · [FUSE OverlayFS](https://github.com/containers/fuse-overlayfs) · [Android NDK](https://developer.android.com/ndk/downloads) · [Termux](https://github.com/termux/termux-app)
+
+Inicie o script em um shell administrativo e mantenha a sessão aberta durante o teste:
+
+```sh
+adb shell su -c '/system/bin/sh /data/adb/mi11-docker/engine-29-probe/engine-launch.sh'
+```
+
+Em outro shell administrativo no Mi 11, valide a API e um contêiner simples:
+
+```sh
+engine=/data/adb/mi11-docker/engine-29-probe
+export DOCKER_HOST="unix://$engine/alpine-state/docker.sock"
+"$engine/docker/docker" info
+"$engine/docker/docker" run --rm alpine:3.22 uname -m
+"$engine/docker/docker" run --rm alpine:3.22 wget -qO /dev/null https://example.org/
+```
+
+Se o daemon funciona e o último teste falha, verifique DNS e as rotas de ida e retorno da bridge. No meu aparelho, as tabelas de roteamento do Android exigiram uma regra para o tráfego da bridge sair pela tabela do Wi-Fi e outra para o retorno voltar à tabela principal. Os nomes de interface e as sub-redes variam. Confira `ip -4 rule show`, `ip -4 route show table wlan0` e `docker network inspect bridge` no aparelho antes de reproduzir qualquer regra. Mantenha o daemon em primeiro plano até validar esse fluxo. Depois, é possível configurar a inicialização pelo mecanismo de scripts de boot do Magisk e conferir o acesso após reiniciar.
+
+## 4. Subir a central de mídia
+
+Use o cliente Docker e o Compose do Termux apontando para o socket acima. Se estiver em um shell administrativo do Android, exporte o caminho do Termux:
+
+```sh
+export PREFIX=/data/data/com.termux/files/usr
+export PATH="$PREFIX/bin:$PATH"
+export DOCKER_HOST=unix:///data/adb/mi11-docker/engine-29-probe/alpine-state/docker.sock
+docker compose version
+```
+
+O exemplo usa `/srv/docker/media` no ambiente do daemon. No Android, essa pasta corresponde a `alpine-state/media`. Crie as pastas `config/<serviço>`, `data/torrents`, `data/media/movies` e `data/media/tv` nesse diretório. Dê ao UID/GID configurado no Compose acesso às pastas de download, mídia e configuração. Use um diretório novo para que a inicialização não altere permissões de uma biblioteca existente.
+
+```sh
+docker compose -f compose.yaml config --quiet
+docker compose -f compose.yaml up -d
+docker compose -f compose.yaml ps
+```
+
+Os painéis do exemplo escutam no loopback do Mi 11. Com o SSH configurado no Termux e os dois aparelhos na mesma rede Tailscale, um túnel local dá acesso ao painel pelo computador:
+
+```sh
+ssh -N -L 8096:127.0.0.1:8096 -p 8022 USUARIO_TERMUX@IP_TAILSCALE_DO_MI11
+```
+
+Abra `http://127.0.0.1:8096` no computador. Para os outros painéis, adapte a porta local e remota conforme o [Compose](compose.yaml). Este acesso funciona sem redirecionar portas no roteador. [Tailscale para Android](https://tailscale.com/kb/1077/install-android)
+
+Configure os serviços pelos painéis:
+
+- **qBittorrent:** salve os downloads em `/data/torrents`. Mude a senha inicial da interface.
+- **Radarr e Sonarr:** use `qbittorrent:8090` como cliente de downloads e `/data/media/movies` e `/data/media/tv` como pastas finais. As montagens mantêm o caminho do download igual nos três serviços.
+- **Prowlarr:** vincule o Radarr em `http://radarr:7878` e o Sonarr em `http://sonarr:8989`. Crie as credenciais e configure suas fontes pelo painel.
+- **Bazarr:** conecte o Radarr e o Sonarr e selecione português do Brasil como perfil padrão quando quiser legendas nesse idioma.
+- **Jellyfin:** cadastre as pastas de filmes e séries. Nesta instalação a recodificação de vídeo ficou desligada. Para o navegador, confirmei H.264 reproduzido sem recodificação, com conversão do áudio para AAC quando necessário. [Compatibilidade dos clientes Jellyfin](https://jellyfin.org/docs/general/clients/codec-support/)
+
+O perfil de filmes usado no Radarr aceitava 1080p ou 4K de 1 a 10 GB com H.264 indicado no anúncio. O anúncio pode omitir o codec real. Para conferir um arquivo, inspecione vídeo e áudio com `ffprobe`. O OpenBot também foi testado como serviço separado, pela imagem oficial ARM64. Para ele, use a documentação do projeto. [OpenBot em Docker](https://github.com/nightly-labs/openbot/blob/main/docs/docker.md)
+
+## Validação no aparelho de referência
+
+- Docker ARM64 com cgroups v2, bridge e armazenamento `fuse-overlayfs`.
+- Serviços de mídia acessíveis por rede local e pelo Tailscale na configuração em uso.
+- Importação do qBittorrent pelo Radarr, indexação no Jellyfin e legenda PT-BR pelo Bazarr.
+- Reprodução no navegador com o vídeo original e conversão somente de áudio.

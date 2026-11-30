@@ -1,0 +1,16 @@
+.env
+.env.*
+*.apk
+*.img
+*.log
+*.db*
+*.tar
+*.tar.gz
+*.tgz
+*.zip
+*.pem
+*.key
+/config/
+/data/
+/backups/
+.DS_Store
