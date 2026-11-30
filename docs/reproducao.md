@@ -19,10 +19,10 @@ Guarde a ROM, as imagens originais da mesma build e um backup dos dados. O apare
 
 ### Como o kernel de referência foi preparado
 
-1. Parti das [fontes do kernel na revisão usada](https://github.com/Evolution-X-Devices/kernel_xiaomi_venus/tree/73e93336f3aeb9edd58778af3a398419b9f0b52f) e da configuração original extraída da build que estava no aparelho.
-2. Usei o Clang Android **r563880c** e mesclei o [fragmento Docker](../kernel/venus-docker.config) antes de compilar `Image` e os módulos. O `kernelrelease` esperado nessa build é `5.4.302-qgki-g73e93336f3ae`.
-3. Usei as imagens originais para identificar o layout. No `boot`, substituí o kernel. No `vendor_boot`, mantive o DTB e reempacotei o ramdisk com os módulos recompilados. Também reconstruí o `vendor_dlkm`, com os módulos, dependências e metadados correspondentes.
-4. Comparei `vermagic`, dependências, aliases e símbolos dos módulos com os da build original. Conferi o layout das imagens e o tamanho das partições antes de testar o boot. O Magisk foi aplicado à imagem de boot correspondente. [Ferramentas de boot do Android](https://android.googlesource.com/platform/system/tools/mkbootimg/) · [Instalação do Magisk](https://topjohnwu.github.io/Magisk/install.html)
+1. A compilação partiu das fontes do kernel na revisão de referência e da configuração original extraída da build instalada no aparelho. [Fontes do kernel](https://github.com/Evolution-X-Devices/kernel_xiaomi_venus/tree/73e93336f3aeb9edd58778af3a398419b9f0b52f)
+2. O fragmento Docker foi incorporado à configuração original antes da compilação de `Image` e dos módulos com o Clang Android **r563880c**. O `kernelrelease` esperado nessa build é `5.4.302-qgki-g73e93336f3ae`. [Fragmento Docker](../kernel/venus-docker.config)
+3. As imagens originais serviram de referência para o layout. A imagem `boot` recebeu o kernel recompilado. A imagem `vendor_boot` preservou o DTB e recebeu o ramdisk reempacotado com os módulos recompilados. A imagem `vendor_dlkm` foi reconstruída com os módulos, as dependências e os metadados correspondentes.
+4. A verificação dos módulos comparou `vermagic`, dependências, aliases e símbolos com os da build original. O layout das imagens e o tamanho das partições foram conferidos antes do teste de boot. O Magisk foi aplicado à imagem de boot correspondente. [Ferramentas de boot do Android](https://android.googlesource.com/platform/system/tools/mkbootimg/) · [Instalação do Magisk](https://topjohnwu.github.io/Magisk/install.html)
 
 Para comparar o seu resultado com a compilação de referência, use a [configuração original da ROM](../kernel/venus-20260914-original.config) e a [configuração final com suporte ao Docker](../kernel/venus-20260914-docker.config). O [extrator de imagens](rom.md#extrair-as-imagens-da-build-de-referência) prepara as imagens originais a partir do ZIP correspondente.
 
@@ -53,7 +53,7 @@ O resultado inclui `out/arch/arm64/boot/Image` e os módulos em `out/modules/lib
 
 ### Critério para avançar
 
-O Android inicia com Wi-Fi, armazenamento e ADB operacionais. A configuração final do kernel passa nas verificações necessárias de namespaces, cgroups, bridge e iptables. No teste de referência, usei a revisão do verificador abaixo. [check-config.sh do Moby](https://github.com/moby/moby/blob/01573380f945924cd2b4d99330fb233bc5117bb8/contrib/check-config.sh)
+No teste de referência, o Android iniciou com Wi-Fi, armazenamento e ADB operacionais. A configuração final do kernel passou nas verificações de namespaces, cgroups, bridge e iptables necessárias para o Docker. Confirme esses resultados no aparelho antes de avançar. [Revisão do check-config.sh do Moby usada no teste](https://github.com/moby/moby/blob/01573380f945924cd2b4d99330fb233bc5117bb8/contrib/check-config.sh)
 
 ## 2. Montar o ambiente Alpine e Docker
 
@@ -70,7 +70,7 @@ No shell administrativo do Android, use esta estrutura para colocar os arquivos 
 └── mi11-pivot-root
 ```
 
-1. Extraia um minirootfs do Alpine ARM64 em `alpine-root/` e instale `iptables`, `iproute2` e `ca-certificates` no rootfs. A referência que conferi no aparelho usa Alpine **3.22.8**.
+1. Extraia um minirootfs do Alpine ARM64 em `alpine-root/` e instale `iptables`, `iproute2` e `ca-certificates` no rootfs. A versão do Alpine validada no aparelho de referência foi a **3.22.8**.
 2. Coloque os binários estáticos ARM64 do Docker em `docker/`. Na referência, o Engine é **29.10.0** e o `fuse-overlayfs` é **1.18**. Confirme que a biblioteca FUSE necessária está disponível dentro do Alpine caso o seu binário seja dinâmico.
 3. Configure os links `docker/iptables` e `docker/ip6tables` para os binários legacy dentro do Alpine. Confirme a existência dos destinos dentro de `alpine-root`.
 4. Copie [daemon.json](../docker/daemon.json) para `alpine-state/`. Compile os dois auxiliares com os [comandos do README](../README.md#3-iniciar-o-docker-no-android). Copie os auxiliares e o [inicializador](../docker/engine-launch.sh) para o nível mostrado acima.
@@ -99,7 +99,7 @@ ip -4 route show table wlan0
 docker run --rm alpine:3.22 wget -qO /dev/null https://example.org/
 ```
 
-O caso de referência exigiu encaminhar o tráfego da bridge pela tabela do Wi-Fi e manter o retorno pela tabela principal do Android. Aplique qualquer mudança só depois de confirmar os nomes de tabela e interface e o intervalo da bridge no seu aparelho. Valide internet, DNS e SSH antes de configurar reinício automático.
+Na configuração de referência, o acesso à internet pelos contêineres exigiu duas regras de roteamento. Uma encaminhou o tráfego da bridge pela tabela do Wi-Fi. A outra encaminhou o retorno pela tabela principal do Android. Antes de alterar as regras, confira a tabela do Wi-Fi, a interface e a sub-rede da bridge no aparelho. Valide o acesso à internet, a resolução DNS e o SSH antes de configurar o reinício automático.
 
 ## 3. Validar o servidor
 
