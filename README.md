@@ -206,13 +206,15 @@ Abra `http://127.0.0.1:8096` no computador. Para os outros painéis, adapte a po
 
 ### Reprodução com pouca carga no Mi 11
 
-Nesta instalação, a recodificação de vídeo ficou desligada. No navegador, confirmei a reprodução de H.264 sem recodificação, com conversão do áudio para AAC quando necessário. [Compatibilidade dos clientes Jellyfin](https://jellyfin.org/docs/general/clients/codec-support/)
+O Mi 11 teve dificuldade para reproduzir arquivos que exigiam transcodificação de vídeo em tempo real. Esse processo decodifica o vídeo e o codifica novamente no servidor. Para reduzir a carga no aparelho, a transcodificação de vídeo foi desativada no Jellyfin. [Transcodificação no Jellyfin](https://jellyfin.org/docs/general/post-install/transcoding/)
 
-O perfil de filmes usado no Radarr aceitava 1080p ou 4K de 1 a 10 GB com H.264 indicado no anúncio. O anúncio pode omitir o codec real. Para conferir um arquivo, inspecione vídeo e áudio com `ffprobe`.
+Com essa configuração, a TV ou o navegador precisa conseguir decodificar o vídeo original. No teste pelo navegador, o vídeo H.264 foi enviado sem conversão e o áudio foi convertido para AAC quando necessário. [Compatibilidade dos clientes Jellyfin](https://jellyfin.org/docs/general/clients/codec-support/)
 
-### OpenBot
+O perfil de referência do Radarr aceitava filmes em 1080p ou 4K, de 1 a 10 GB, com H.264 indicado no título do release. O filtro depende das informações no título. Use `ffprobe` para conferir os codecs de vídeo e áudio do arquivo.
 
-O OpenBot também foi testado como serviço separado, pela imagem oficial ARM64. [OpenBot em Docker](https://github.com/nightly-labs/openbot/blob/main/docs/docker.md)
+### Outras aplicações
+
+O OpenBot foi instalado como exemplo de outra aplicação no Docker. A instalação e a configuração dependem dos requisitos de cada serviço.
 
 ## Validação no aparelho de referência
 
