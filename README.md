@@ -9,7 +9,7 @@ A central de mídia é um exemplo de uso. Com o Docker funcionando, o Mi 11 tamb
 > [!WARNING]
 > Alterar a ROM, o kernel ou as imagens de boot pode apagar dados ou impedir que o aparelho volte a ligar (brick). Quem decide seguir o guia assume os riscos. Os responsáveis pelo projeto não se responsabilizam por danos, perda de dados ou aparelhos inutilizados.
 
-Este projeto nasceu para reaproveitar um Mi 11 que estava parado. A tela estava danificada e a bateria degradada, de modo que ele já não servia para uso pessoal. Aproveitamos o aparelho como servidor doméstico.
+O projeto nasceu do reaproveitamento de um Mi 11 que estava parado por causa da tela danificada e da bateria degradada. O aparelho passou a funcionar como servidor doméstico.
 
 [Kernel pré-compilado](docs/kernel-precompilado.md) · [Etapas da instalação](#etapas-da-instalação) · [Reprodução e diagnóstico](docs/reproducao.md) · [Como contribuir](CONTRIBUTING.md) · [O que foi testado](#validação-no-aparelho-de-referência)
 
@@ -113,7 +113,9 @@ make O=out olddefconfig
 make O=out -j"$(nproc)" Image modules
 ```
 
-Confira a configuração final com o `check-config.sh` do Moby. No aparelho de referência, mantive a revisão e o `kernelrelease` da ROM e recompilei os módulos usados no ramdisk do `vendor_boot` e no `vendor_dlkm`. Compare o nome, o `vermagic`, as dependências e os símbolos dos módulos antes de empacotar imagens para o aparelho. As imagens originais dão a referência de layout para o empacotamento. [Fontes do kernel de referência](https://github.com/Evolution-X-Devices/kernel_xiaomi_venus/tree/73e93336f3aeb9edd58778af3a398419b9f0b52f) · [Verificador do Moby](https://github.com/moby/moby/blob/master/contrib/check-config.sh)
+O kernel de referência preservou a revisão do código-fonte e o `kernelrelease` da ROM. Os módulos do ramdisk de `vendor_boot` e da partição `vendor_dlkm` foram recompilados para esse kernel.
+
+Confira a configuração final com o `check-config.sh` do Moby. Antes de empacotar as imagens, compare o nome, o `vermagic`, as dependências e os símbolos dos módulos com os originais. Use as imagens da ROM como referência de layout. [Fontes do kernel de referência](https://github.com/Evolution-X-Devices/kernel_xiaomi_venus/tree/73e93336f3aeb9edd58778af3a398419b9f0b52f) · [Verificador do Moby](https://github.com/moby/moby/blob/master/contrib/check-config.sh)
 
 Depois de iniciar o Android com o kernel correspondente, confirme o Wi-Fi, o armazenamento e o acesso por ADB antes de preparar o Docker.
 
@@ -127,7 +129,7 @@ O [inicializador](docker/engine-launch.sh) espera a seguinte estrutura no armaze
 | `docker/` | Binários estáticos ARM64 do Docker e `fuse-overlayfs` executável |
 | `docker/iptables`, `docker/ip6tables` | Links para `/usr/sbin/iptables-legacy` e `/usr/sbin/ip6tables-legacy` dentro do Alpine |
 | `alpine-state/daemon.json` | [Configuração do daemon](docker/daemon.json) |
-| `mi11-mount-helper`, `mi11-pivot-root` | Binários ARM64 para Android, compilados dos fontes inclusos |
+| `mi11-mount-helper`, `mi11-pivot-root` | Binários ARM64 para Android, compilados a partir dos arquivos-fonte do repositório |
 | `engine-launch.sh` | Cópia do inicializador desta pasta |
 
 Use downloads oficiais, verifique os checksums disponíveis e extraia o rootfs em uma pasta nova. Para compilar os auxiliares, adicione a pasta `bin` do compilador do Android NDK ao `PATH`. Execute os comandos na raiz deste projeto e copie os dois binários gerados para o diretório indicado na tabela.
@@ -159,7 +161,7 @@ export DOCKER_HOST="unix://$engine/alpine-state/docker.sock"
 
 ### Diagnosticar a rede dos contêineres
 
-Se o daemon funciona e o último teste falha, verifique DNS e as rotas de ida e retorno da bridge. No meu aparelho, as tabelas de roteamento do Android exigiram uma regra para o tráfego da bridge sair pela tabela do Wi-Fi e outra para o retorno voltar à tabela principal.
+Se o daemon funciona e o último teste falha, verifique o DNS e as rotas de ida e retorno da bridge. Na configuração de referência, uma regra encaminhou o tráfego de saída da bridge pela tabela do Wi-Fi. Outra encaminhou o tráfego de retorno pela tabela principal do Android.
 
 Os nomes de interface e as sub-redes variam. Confira `ip -4 rule show`, `ip -4 route show table wlan0` e `docker network inspect bridge` no aparelho antes de reproduzir qualquer regra. Mantenha o daemon em primeiro plano até validar esse fluxo. Depois, é possível configurar a inicialização pelo mecanismo de scripts de boot do Magisk e conferir o acesso após reiniciar.
 
